@@ -1,0 +1,39 @@
+name: Daily Job Matcher
+
+on:
+  schedule:
+    # 03:30 UTC = 09:00 AM IST every day (GitHub cron may start a few minutes late)
+    - cron: "30 3 * * *"
+  workflow_dispatch: # lets you trigger it manually for testing
+
+permissions:
+  contents: write
+
+jobs:
+  match-jobs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run job matcher
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          ADZUNA_ID: ${{ secrets.ADZUNA_ID }}
+          ADZUNA_KEY: ${{ secrets.ADZUNA_KEY }}
+        run: python job_matcher_latest.py
+
+      - name: Save updated seen.txt and tracker.csv
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f seen.txt ]; then git add seen.txt; fi
+          if [ -f tracker.csv ]; then git add tracker.csv; fi
+          git diff --cached --quiet || (git commit -m "Update seen jobs and tracker" && git push)

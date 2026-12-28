@@ -136,7 +136,8 @@ def main():
                 found[key] = (s, title, url)
     rows = sorted(found.values(), reverse=True)
     if not rows:
-        sys.exit("No new matches. Check your job alerts, or lower MIN_SCORE.")
+        print("No new matches. Check your job alerts, or lower MIN_SCORE.")
+        return
     items = "".join(f'<li><a href="{html.escape(u)}" target="_blank">{html.escape(t)}</a> (score {s})</li>' for s, t, u in rows)
     with open("apply_today.html", "w", encoding="utf-8") as f:
         f.write(f'<meta charset="utf-8"><h2>{len(rows)} jobs to apply</h2><ol>{items}</ol>')
